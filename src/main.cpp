@@ -2,21 +2,29 @@
 #include <M5Unified.h>
 
 float EYE_RADIUS = 22;
-bool dirty = false;
+float last_openness = -1;
+
+M5Canvas canvas(&M5.Display)
 
 void drawEyes(float openness) {
 	int ry = max(1, int(EYE_RADIUS * openness));
+	canvas.fillEllipse(100, 100, EYE_RADIUS, ry, TFT_WHITE);
+	canvas.fillEllipse(220, 100, EYE_RADIUS, ry, TFT_WHITE);
 
-	M5.Display.fillEllipse(100, 100, EYE_RADIUS, ry, TFT_WHITE);
-	M5.Display.fillEllipse(220, 100, EYE_RADIUS, ry, TFT_WHITE);
+
 }
 
 void setup() {
 	auto cfg = M5.config();
 	M5.begin(cfg);
 
-	M5.Display.fillScreen(TFT_BLACK);
-	drawEyes(0.7);
+	canvas.createSprite(
+		M5.Display.width(),
+		M5.Display.height()
+	)
+
+	canvas.fillScreen(TFT_BLACK);
+	drawEyes(1);
 }
 
 void loop() {
@@ -26,18 +34,20 @@ void loop() {
 	float openness = 1;
 	if ((2700 <= t) & (t < 2850)) {
 		openness = (2850 - t)/150;
-		dirty = true;
 	} else if (( 2850 <= t) & ( t <= 3000)) {
 		openness = (t - 2850)/150;
-		dirty = true;
-	} else if ( t < 100 ) {
-		dirty = true;
 	}
 
-	if ( dirty ) {
-		M5.Display.fillScreen(TFT_BLACK);
+
+
+	if ( openness != last_openness) {
+
+		last_openness = openness;
+		canvas.fillScreen(TFT_BLACK);
 		drawEyes(openness);
-		dirty = false;
+		canvas.pushSprite(0,0);
 	}
+
+	
 
 }
